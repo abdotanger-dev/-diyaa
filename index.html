@@ -239,6 +239,37 @@ body.tsbfs .tsb-sub{font-size:clamp(11px,1.7dvh,12.5px)}
 .pt-d b{display:block;font-size:26px;font-weight:900;line-height:1.2;color:#23360f}
 .pt-d span{display:block;font-size:12.5px;color:#3d5a10;font-weight:700;margin-top:2px}
 .pt-d span,.pt-d .mid span{color:#1c2c0a;font-weight:700}
+
+body.ptpage{background:#fff!important}
+.pt{background:#fff;border:1px solid #e1ebe4;color:#0b3d2e;box-shadow:0 6px 20px rgba(11,61,46,.08)}
+.pt-title{color:#0f8a63}
+.pt-top .tsb-back,.pt-top .tsb-back:active{background:#fff;border:1px solid #cfe0d6;color:#0b3d2e}
+.pt-loc{background:#fff;border:1px solid #cfe0d6;color:#0b3d2e}
+.pt-gps{background:#fff;border:1px solid #cfe0d6;color:#0f8a63}
+.pt-lbl{color:#5b6f66}
+.pt-name{color:#0f8a63;text-shadow:0 0 22px rgba(31,191,143,.25)}
+.pt-time{color:#b8860b;text-shadow:none}
+.pt-cd{background:radial-gradient(circle at 50% 30%,#16705a 0%,#0d3a2e 62%,#0a2a22 100%);border:3px solid #11493a;box-shadow:0 0 0 2px rgba(31,191,143,.2),0 8px 22px rgba(11,61,46,.25),inset 0 0 30px rgba(0,0,0,.35)}
+.pt-cd small{color:#a9c9bb}
+.pt-cd b{color:#fff;text-shadow:0 0 16px rgba(47,211,160,.5)}
+.pt-strip{background:#fff;border:1px solid #d9e6dd}
+.pt-c .n{color:#5b6f66}
+.pt-c .t{color:#0b3d2e}
+.pt-c.next{background:#1fbf8f;border-color:#1fbf8f;box-shadow:0 4px 14px rgba(31,191,143,.4)}
+.pt-c.next .n,.pt-c.next .t,.pt-c.next .pt-spk{color:#fff}
+.pt-c.sun .t,.pt-c.sun .n{opacity:.6}
+.pt-spk{color:#0f8a63}
+.pt-note{color:#5b6f66}
+.pt-days{border-top:1px solid #e1ebe4}
+.pt-d b{color:#0b3d2e}
+.pt-d span,.pt-d .mid span{color:#b8860b}
+.card.ptd{background:#fff;border:1px solid #e1ebe4;color:#0b3d2e;box-shadow:0 4px 14px rgba(11,61,46,.06)}
+.card.ptd h2{color:#0f8a63}
+.card.ptd .small,.card.ptd label{color:#5b6f66}
+.card.ptd a{color:#b8860b!important}
+.card.ptd .settingrow{border-color:#e6efe9;color:#0b3d2e}
+.card.ptd select{background:#fff;color:#0b3d2e;border:1px solid #cfe0d6}
+.card.ptd .btn.ghost{background:#fff;color:#0f8a63;border:1px solid #cfe0d6}
 </style>
 </head>
 <body>
@@ -1172,14 +1203,14 @@ pgTimes=function(){
   <div class="pt-days">   <div class="pt-d"><div><b>${hijri?ptAr(hijri.day):''}</b><span>${hijri?hijri.month.ar:''}</span></div><div class="mid"><b>${hijri?hijri.weekday.ar:''}</b><span>${hijri?ptAr(hijri.year)+' هـ':''}</span></div><div><b>${ptAr(now.getDate())}</b><span>${now.toLocaleDateString('ar',{month:'long'}).replace(/[\d\s]/g,'')} ${gy}</span></div></div>
   </div>
  </div>
- <div class="card"><div class="small">طريقة الحساب: ${(METHODS.find(m=>m[0]==S.method)||['',''])[1]} · <a href="#" onclick="go('settings');return false" style="color:var(--gold2)">تغيير المدينة</a></div></div>
- <div class="card"><h2>${PT_BELL} الأذان والتنبيهات</h2>
+ <div class="card ptd"><div class="small">طريقة الحساب: ${(METHODS.find(m=>m[0]==S.method)||['',''])[1]} · <a href="#" onclick="go('settings');return false" style="color:var(--gold2)">تغيير المدينة</a></div></div>
+ <div class="card ptd"><h2>${PT_BELL} الأذان والتنبيهات</h2>
  <div class="settingrow"><span>تنبيهات الأذان (في تطبيق الأندرويد فقط)</span><input type="checkbox" id="notifToggle" ${S.notifications?'checked':''} style="width:auto" onchange="setNotif(this.checked)"></div>
  <label style="margin-top:8px">صوت الأذان</label>
  <select id="adhanVoiceSel" onchange="setVoice(this.value)">${ADHAN_VOICES.map(v=>`<option value="${v[0]}" ${S.adhanVoice==v[0]?'selected':''}>${v[1]}</option>`).join('')}</select>
  <button class="btn ghost" onclick="testAdhan()" style="width:100%">${PT_PLAY} تجربة الصوت</button>
  <div class="small" style="margin-top:8px">في المتصفح يُشغَّل الأذان عند دخول الوقت فقط ما دامت صفحة ضياء مفتوحة. لا توجد تنبيهات في الخلفية إلا في تطبيق الأندرويد المخصص.</div></div>
- <div class="card"><h2>${PT_CLOCK} تذكير الأذكار</h2>
+ <div class="card ptd"><h2>${PT_CLOCK} تذكير الأذكار</h2>
  <div class="settingrow"><span>تذكير أذكار الصباح والمساء</span><input type="checkbox" ${S.azkarReminder?'checked':''} style="width:auto" onchange="S.azkarReminder=this.checked;saveS();toast(this.checked?'فُعّل التذكير':'أُوقف التذكير')"></div></div>`;
  updateCountdown();
 };
@@ -1219,6 +1250,8 @@ async function ptLocate(){
 const _pa7=playAdhan;
 playAdhan=function(n){const p=PRAYERS.find(x=>x[1]===n);if(p&&S.adhanOff&&S.adhanOff[p[0]])return;_pa7(n)};
 setInterval(()=>{if(curTab==='times'&&timings){const np=nextPrayer(),k=np?np.k+(np.tomorrow?'t':''):'';if(k!==ptKey)pgTimes()}},15000);
+const _go13=go;
+go=function(t){document.body.classList.toggle('ptpage',t==='times');_go13(t)};
 </script>
 </body>
 </html>
