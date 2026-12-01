@@ -207,6 +207,38 @@ body.tsbfs .tsb-hint,body.tsbfs .tsb-of{font-size:clamp(11px,1.8dvh,15px)}
 body.tsbfs .tsb-title{font-size:clamp(17px,2.8dvh,21px)}
 body.tsbfs .tsb-sub{font-size:clamp(11px,1.7dvh,12.5px)}
 .tsb-note{font-size:11px;color:#8fa89c;text-align:center;margin-top:12px;line-height:1.6}
+
+.pt{position:relative;overflow:hidden;border-radius:26px;margin-bottom:14px;padding:16px 14px 0;color:#23360f;background:linear-gradient(160deg,#f4fbe6,#e8f5cc 55%,#d9efb3);box-shadow:0 6px 18px rgba(76,112,0,.18)}
+.pt-top{display:flex;align-items:center;justify-content:space-between}
+.pt-title{font-size:21px;font-weight:900;color:#2c4210}
+.pt-sky{display:flex}.pt-skyi{width:28px;height:28px}.pt-ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.pt-loc{display:flex!important;align-items:center;gap:6px}
+.pt-locrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}.pt-gps{width:36px;height:36px;border-radius:50%;border:1px solid #9cc455;background:rgba(255,255,255,.78);color:#3d5a10;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}.pt-gps svg{width:20px;height:20px}.pt-gps.busy{animation:ptspin 1s linear infinite;opacity:.6}@keyframes ptspin{to{transform:rotate(360deg)}}.pt-top{gap:10px}.pt-top .tsb-back{background:rgba(255,255,255,.8);border:1px solid #9cc455;color:#3d5a10}.pt-top .pt-title{flex:1;text-align:right}
+.pt-loc{display:table;margin:0;background:rgba(255,255,255,.78);border:1px solid #9cc455;color:#3d5a10;border-radius:30px;padding:7px 18px;font-size:14px;font-weight:700;cursor:pointer}
+.pt-date{text-align:center;font-size:13.5px;color:#3d5a10;margin-top:10px;font-weight:600}
+.pt-lbl{text-align:center;font-size:14px;color:#4a6a1a;margin-top:16px}
+.pt-name{text-align:center;font-size:52px;font-weight:900;line-height:1.25;font-family:'Amiri','Cairo',serif;color:#2c4210}
+.pt-time{text-align:center;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:-2px;color:#4c7000}
+.pt-cd{margin:16px auto 0;max-width:300px;text-align:center;background:rgba(255,255,255,.85);border:1px solid #cfe3a3;border-radius:22px;padding:12px 10px 14px}
+.pt-cd small{display:block;font-size:13px;color:#4a6a1a;margin-bottom:2px}
+.pt-cd b{font-size:40px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#2c4210}
+.pt-strip{display:flex;gap:2px;margin-top:18px;background:rgba(255,255,255,.85);border:1px solid #cfe3a3;border-radius:22px;padding:10px 4px 8px;direction:rtl}
+.pt-c{flex:1;min-width:0;text-align:center;border-radius:16px;padding:8px 0 4px;border:1px solid transparent}
+.pt-c.next{background:linear-gradient(160deg,#6b9c0e,#4c7000);border-color:#3d5a10;color:#fff;box-shadow:0 3px 10px rgba(76,112,0,.35)}
+.pt-c .n{font-size:11.5px;font-weight:700;color:#4c7000}
+.pt-c .t{font-size:13.5px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;color:#23360f}
+.pt-c.next .n,.pt-c.next .t,.pt-c.next .pt-spk{color:#fff}
+.pt-c.sun .t,.pt-c.sun .n{opacity:.6}
+.pt-spk{background:none;border:none;color:#4c7000;margin-top:6px;height:30px;width:100%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.pt-spk svg{width:20px;height:20px}
+.pt-spk.off{opacity:.45}
+.pt-note{font-size:11px;color:#4a6a1a;text-align:center;margin-top:8px;line-height:1.6}
+.pt-days{position:relative;margin:14px 0 0;padding:14px 0 16px;border-top:1px solid #c5de94}
+.pt-days svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:100%}
+.pt-d{position:relative;display:flex;direction:rtl;text-align:center;align-items:flex-start}
+.pt-d>div{flex:1;padding:0 4px}
+.pt-d b{display:block;font-size:26px;font-weight:900;line-height:1.2;color:#23360f}
+.pt-d span{display:block;font-size:12.5px;color:#3d5a10;font-weight:700;margin-top:2px}
+.pt-d span,.pt-d .mid span{color:#1c2c0a;font-weight:700}
 </style>
 </head>
 <body>
@@ -323,7 +355,7 @@ function updateCountdown(){
  const now=new Date();let mins=now.getHours()*60+now.getMinutes()+now.getSeconds()/60;let diff=np.t-mins;
  const h=Math.floor(diff/60),m=Math.floor(diff%60),s=Math.floor((diff%1)*60);
  const el=$('#countdown');if(el)el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
- const nl=$('#nextName');if(nl)nl.textContent=(np.tomorrow?'غدا - ':'')+np.n;
+ const nl=$('#nextName');if(nl)nl.textContent=np.n;
 }
 function pgHome(){
  const np=nextPrayer();
@@ -750,7 +782,7 @@ fetchTimings=async function(){await _fetchTimings();scheduleNativeAlarms()};
 function scheduleNativeAlarms(){
  if(!timings||!window.DiyaaNative)return;
  const list=[];const now=new Date();
- for(const[k,n]of PRAYERS){if(k==='Sunrise')continue;const[h,m]=timings[k].split(':');const d=new Date();d.setHours(+h,+m,0,0);list.push({key:k,name:n,time:d.getTime()})}
+ for(const[k,n]of PRAYERS){if(k==='Sunrise'||(S.adhanOff&&S.adhanOff[k]))continue;const[h,m]=timings[k].split(':');const d=new Date();d.setHours(+h,+m,0,0);list.push({key:k,name:n,time:d.getTime()})}
  try{window.DiyaaNative.setAlarms(JSON.stringify({enabled:!!S.notifications,voice:S.adhanVoice,prayers:list}))}catch(e){}
 }
 setInterval(scheduleNativeAlarms,60000);
@@ -762,11 +794,11 @@ pgTimes=function(){
  <div class="card"><h2>🕌 مواقيت الصلاة - ${esc(S.city)}</h2>${rows}
  <div class="small" style="margin-top:8px">طريقة الحساب: ${(METHODS.find(m=>m[0]==S.method)||['',''])[1]} · <a href="#" onclick="go('settings');return false" style="color:var(--gold2)">تغيير المدينة</a></div></div>
  <div class="card"><h2>🔔 الأذان والتنبيهات</h2>
- <div class="settingrow"><span>تنبيهات الأذان (تعمل والتطبيق مغلق)</span><input type="checkbox" id="notifToggle" ${S.notifications?'checked':''} style="width:auto" onchange="setNotif(this.checked)"></div>
+ <div class="settingrow"><span>تنبيهات الأذان (في تطبيق الأندرويد فقط)</span><input type="checkbox" id="notifToggle" ${S.notifications?'checked':''} style="width:auto" onchange="setNotif(this.checked)"></div>
  <label style="margin-top:8px">صوت الأذان</label>
  <select id="adhanVoiceSel" onchange="setVoice(this.value)">${ADHAN_VOICES.map(v=>`<option value="${v[0]}" ${S.adhanVoice==v[0]?'selected':''}>${v[1]}</option>`).join('')}</select>
  <button class="btn ghost" onclick="testAdhan()" style="width:100%">▶ تجربة الصوت</button>
- <div class="small" style="margin-top:8px">عند دخول وقت الصلاة تصلك notification بصوت الأذان حتى والتطبيق مغلق. أول مرة سيطلب النظام إذن التنبيهات.</div></div>
+ <div class="small" style="margin-top:8px">في المتصفح يُشغَّل الأذان عند دخول الوقت فقط ما دامت صفحة ضياء مفتوحة. لا توجد تنبيهات في الخلفية إلا في تطبيق الأندرويد المخصص.</div></div>
  <div class="card"><h2>⏰ تذكير الأذكار</h2>
  <div class="settingrow"><span>تذكير أذكار الصباح والمساء</span><input type="checkbox" ${S.azkarReminder?'checked':''} style="width:auto" onchange="S.azkarReminder=this.checked;saveS();toast(this.checked?'فُعّل التذكير':'أُوقف التذكير')"></div></div>`;
  updateCountdown();
@@ -1101,6 +1133,92 @@ go=function(t){
 
 const _go5=go;
 go=function(t){document.body.classList.toggle('tsbfs',t==='tasbih');if(t!=='tasbih')tsbOpen=false;_go5(t)};
+
+function ptAr(n){return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
+function ptSpk(on){return on?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6"/></svg>'}
+const PT_SKY='<svg viewBox="0 0 640 150" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="ptg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f9c30"/><stop offset="1" stop-color="#5d8a24"/></linearGradient></defs><g fill="url(#ptg)"><rect x="0" y="128" width="640" height="22"/><rect x="236" y="84" width="168" height="48"/><path d="M320 24c-48 34-74 52-74 62h148c0-10-26-28-74-62z"/><rect x="316" y="6" width="8" height="22" rx="3"/><circle cx="320" cy="4" r="6"/><rect x="186" y="104" width="52" height="28"/><path d="M212 80c-22 14-26 24-26 26h52c0-2-4-12-26-26z"/><rect x="402" y="104" width="52" height="28"/><path d="M428 80c-22 14-26 24-26 26h52c0-2-4-12-26-26z"/><rect x="40" y="34" width="22" height="98"/><path d="M36 36l15-30 15 30z"/><rect x="48" y="44" width="6" height="10" fill="#f0a840" opacity=".0"/><rect x="578" y="34" width="22" height="98"/><path d="M574 36l15-30 15 30z"/><rect x="100" y="112" width="60" height="20"/><rect x="480" y="112" width="60" height="20"/></g><g fill="#e3f3c2" opacity=".95"><rect x="300" y="100" width="8" height="18" rx="4"/><rect x="316" y="100" width="8" height="18" rx="4"/><rect x="332" y="100" width="8" height="18" rx="4"/><rect x="258" y="104" width="6" height="14" rx="3"/><rect x="376" y="104" width="6" height="14" rx="3"/></g></svg>';
+
+const _pti=(p,x='')=>`<svg class="pt-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${x}>${p}</svg>`;
+const PT_PIN=_pti('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>');
+const PT_MOON='<svg class="pt-skyi" viewBox="0 0 24 24" fill="#e0a82e" stroke="#c88a10" stroke-width="1.2" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+const PT_SUN='<svg class="pt-skyi" viewBox="0 0 24 24" fill="#f2b630" stroke="#e0a010" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2L19 19M5 19l1.8-1.8M17.2 6.8L19 5" fill="none"/></svg>';
+const PT_BELL=_pti('<path d="M18 16V11a6 6 0 0 0-12 0v5l-2 2h16z"/><path d="M10 21a2 2 0 0 0 4 0"/>');
+const PT_CLOCK=_pti('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>');
+const PT_PLAY=_pti('<path d="M7 5v14l12-7z" fill="currentColor"/>');
+let ptKey='';
+pgTimes=function(){
+ const np=nextPrayer(),off=S.adhanOff||{};
+ ptKey=np?np.k+(np.tomorrow?'t':''):'';
+ const hr=new Date().getHours(),night=hr<6||hr>=18;
+ const strip=timings?PRAYERS.map(([k,n])=>{
+  const isN=np&&np.k===k&&!np.tomorrow||(np&&np.tomorrow&&k==='Fajr');
+  if(k==='Sunrise')return `<div class="pt-c sun"><div class="n">${n}</div><div class="t">${timings[k]}</div><div style="height:36px"></div></div>`;
+  const on=!off[k];
+  return `<div class="pt-c ${isN?'next':''}"><div class="n">${n}</div><div class="t">${timings[k]}</div><button class="pt-spk ${on?'':'off'}" onclick="ptToggle('${k}')" aria-label="${on?'إيقاف':'تشغيل'} أذان ${n}">${ptSpk(on)}</button></div>`}).join(''):'<div class="pt-c"><div class="n">جاري التحميل...</div></div>';
+ const hj=hijri?`${ptAr(hijri.day)} ${hijri.month.ar} ${ptAr(hijri.year)} هـ`:'';
+ const now=new Date();
+ const gdate=ptAr(now.toLocaleDateString('ar',{day:'numeric',month:'long'}));
+ const gy=ptAr(now.toLocaleDateString('ar',{year:'numeric'}).replace(/\D/g,''));
+ $('#main').innerHTML=`
+ <div class="pt">
+  <div class="pt-top"><button class="tsb-back" onclick="go(\'home\')" aria-label="رجوع">&#8594;</button><div class="pt-title">ضياء</div><div class="pt-sky">${night?PT_MOON:PT_SUN}</div></div>
+  <div class="pt-locrow"><div class="pt-loc" onclick="go('settings')">${PT_PIN} ${esc(S.geo&&S.geoName?S.geoName:S.city)}</div><button class="pt-gps" id="ptGps" onclick="ptLocate()" aria-label="تحديد موقعي تلقائيا"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button></div>
+    <div class="pt-lbl">الصلاة القادمة</div>
+  <div class="pt-name" id="nextName">${np?np.n:'--'}</div>
+  <div class="pt-time" id="ptNextTime">${np&&timings?timings[np.k]:'--:--'}</div>
+  <div class="pt-cd"><small>المتبقي على الأذان</small><b id="countdown">--:--:--</b></div>
+  <div class="pt-strip">${strip}</div>
+  <div class="pt-note">أيقونة السماعة تشغّل أو تُسكت أذان كل صلاة. الأذان يُسمع فقط والصفحة مفتوحة.</div>
+  <div class="pt-days">   <div class="pt-d"><div><b>${hijri?ptAr(hijri.day):''}</b><span>${hijri?hijri.month.ar:''}</span></div><div class="mid"><b>${hijri?hijri.weekday.ar:''}</b><span>${hijri?ptAr(hijri.year)+' هـ':''}</span></div><div><b>${ptAr(now.getDate())}</b><span>${now.toLocaleDateString('ar',{month:'long'}).replace(/[\d\s]/g,'')} ${gy}</span></div></div>
+  </div>
+ </div>
+ <div class="card"><div class="small">طريقة الحساب: ${(METHODS.find(m=>m[0]==S.method)||['',''])[1]} · <a href="#" onclick="go('settings');return false" style="color:var(--gold2)">تغيير المدينة</a></div></div>
+ <div class="card"><h2>${PT_BELL} الأذان والتنبيهات</h2>
+ <div class="settingrow"><span>تنبيهات الأذان (في تطبيق الأندرويد فقط)</span><input type="checkbox" id="notifToggle" ${S.notifications?'checked':''} style="width:auto" onchange="setNotif(this.checked)"></div>
+ <label style="margin-top:8px">صوت الأذان</label>
+ <select id="adhanVoiceSel" onchange="setVoice(this.value)">${ADHAN_VOICES.map(v=>`<option value="${v[0]}" ${S.adhanVoice==v[0]?'selected':''}>${v[1]}</option>`).join('')}</select>
+ <button class="btn ghost" onclick="testAdhan()" style="width:100%">${PT_PLAY} تجربة الصوت</button>
+ <div class="small" style="margin-top:8px">في المتصفح يُشغَّل الأذان عند دخول الوقت فقط ما دامت صفحة ضياء مفتوحة. لا توجد تنبيهات في الخلفية إلا في تطبيق الأندرويد المخصص.</div></div>
+ <div class="card"><h2>${PT_CLOCK} تذكير الأذكار</h2>
+ <div class="settingrow"><span>تذكير أذكار الصباح والمساء</span><input type="checkbox" ${S.azkarReminder?'checked':''} style="width:auto" onchange="S.azkarReminder=this.checked;saveS();toast(this.checked?'فُعّل التذكير':'أُوقف التذكير')"></div></div>`;
+ updateCountdown();
+};
+function ptToggle(k){
+ S.adhanOff=S.adhanOff||{};S.adhanOff[k]=!S.adhanOff[k];saveS();scheduleNativeAlarms();
+ const n=(PRAYERS.find(p=>p[0]===k)||['',''])[1];
+ pgTimes();toast(S.adhanOff[k]?'أُسكت أذان '+n:'فُعّل أذان '+n+' (والصفحة مفتوحة)');
+}
+
+async function ptRev(lat,lng){
+ try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`);const d=await r.json();
+  const city=d.city||d.locality||d.principalSubdivision;if(city&&d.countryCode)return{city,cc:d.countryCode,country:d.countryName||''}}catch(e){}
+ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=en&lat=${lat}&lon=${lng}`);const j=await r.json();const a=j.address||{};
+ const city=a.city||a.town||a.village||a.municipality||a.county||a.state;if(!city||!a.country_code)throw 0;
+ return{city,cc:a.country_code.toUpperCase(),country:a.country||''};
+}
+async function ptLocate(){
+ const b=document.getElementById('ptGps');
+ if(!navigator.geolocation){toast('المتصفح لا يدعم تحديد الموقع');return}
+ if(b)b.classList.add('busy');
+ let pos;
+ try{pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:12000,maximumAge:60000}))}
+ catch(e){if(b)b.classList.remove('busy');toast(e&&e.code===1?'لم يُسمح بالوصول إلى الموقع. فعّل إذن الموقع للمتصفح ثم أعد المحاولة.':'تعذر تحديد موقعك الآن. حاول مرة أخرى.');return}
+ const lat=pos.coords.latitude,lng=pos.coords.longitude;
+ try{
+  const g=await ptRev(lat,lng);
+  S.city=g.city;S.country=g.cc;
+  let ok=false;
+  try{const r=await fetch(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(g.city)}&country=${encodeURIComponent(g.cc)}&method=${S.method}`);ok=(await r.json()).code===200}catch(e){}
+  if(ok){S.geo=false;S.geoName=''}
+  else{S.geo=true;userLat=lat;userLng=lng;S.geoName=g.city}
+  saveS();timings=null;await fetchTimings();
+  toast('تم تحديد موقعك: '+g.city);
+ }catch(e){toast('تعذر معرفة اسم مدينتك. حاول مرة أخرى.')}
+ if(curTab==='times')pgTimes();
+}
+const _pa7=playAdhan;
+playAdhan=function(n){const p=PRAYERS.find(x=>x[1]===n);if(p&&S.adhanOff&&S.adhanOff[p[0]])return;_pa7(n)};
+setInterval(()=>{if(curTab==='times'&&timings){const np=nextPrayer(),k=np?np.k+(np.tomorrow?'t':''):'';if(k!==ptKey)pgTimes()}},15000);
 </script>
 </body>
 </html>
