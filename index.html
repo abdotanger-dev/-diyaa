@@ -95,6 +95,7 @@ nav button.on .ni{transform:translateY(-2px);filter:drop-shadow(0 2px 6px rgba(2
 .fontctl button{width:36px;height:36px;border-radius:10px;border:1px solid var(--gold);background:var(--card2);color:var(--gold2);font-size:16px;cursor:pointer}
 .progressbar{height:6px;background:#07241b;border-radius:3px;overflow:hidden;margin-top:8px}
 .progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .3s}
+#qbar{flex-wrap:wrap}#qbar select{min-width:130px}
 .qtabs{display:flex;gap:8px;margin-bottom:10px}
 .qtabs button{flex:1;padding:9px;border-radius:12px;border:1px solid rgba(212,175,55,.3);background:var(--card2);color:var(--muted);font-family:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .qtabs button.on{background:var(--gold);color:#1a1405}
@@ -135,6 +136,22 @@ nav button.on .ni{transform:translateY(-2px);filter:drop-shadow(0 2px 6px rgba(2
 #qbar select{margin:0;padding:6px;font-size:12px;height:36px;flex:1 1 0;min-width:0}
 #qbar .qt{font-size:11.5px;color:var(--gold2);flex:1 1 100%;text-align:center;cursor:pointer}
 .qfb{font-family:'Amiri',serif;font-size:24px;line-height:2.2;text-align:justify;color:#1f1b14}
+
+body.imm header{display:none}
+body.imm{padding-bottom:0;background:#0a1511}
+body.imm main{padding:0;max-width:none;margin:0}
+body.imm:not(.ctl) nav{display:none}
+body.imm .qtool{position:fixed;top:0;left:0;right:0;z-index:80;flex-wrap:wrap;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) 8px 10px;background:rgba(7,31,24,.97);border-bottom:1px solid rgba(212,175,55,.4)}
+body.imm:not(.ctl) .qtool{display:none}
+body.imm .paper{border-radius:0;border-width:0;box-shadow:none;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(6px + env(safe-area-inset-bottom));-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.imm .plines{flex:1;display:flex;flex-direction:column;justify-content:center}
+body.imm .mwrap{min-height:100vh}
+.qb[disabled]{opacity:.35}
+.qrow{display:flex;gap:6px;justify-content:center;align-items:center;width:100%}
+.qhint{width:100%;text-align:center;font-size:11px;color:var(--muted);opacity:.8}
+body.imm .paper{overflow:hidden}
+body.imm.fit,html:has(body.imm.fit){overflow:hidden}
+body.imm.fit main,body.imm.fit .mwrap{min-height:0;max-height:100vh}
 </style>
 </head>
 <body>
@@ -337,7 +354,9 @@ try{Object.assign(QS,JSON.parse(localStorage.getItem('qstate')||'{}'))}catch(e){
 if(!QS.page)QS.page=lastSurah>1?MD.sp[lastSurah-1]:1;
 if(!RECS.some(r=>r[0]===QS.rec))QS.rec=RECS[0][0];
 function saveQ(){try{localStorage.setItem('qstate',JSON.stringify(QS))}catch(e){}}
-let inReader=false,rToken=0;
+let inReader=false,rToken=0,ctl=false,lpFlag=false;
+function setImm(){const on=inReader&&curTab==='quran';document.body.classList.toggle('imm',on);if(!on)document.body.classList.remove('fit');document.body.classList.toggle('ctl',on&&ctl)}
+function qToggleCtl(){ctl=!ctl;setImm();updateBar()}
 const sname=n=>SURAHS[n-1][0];
 function qnorm(t){return String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[ٱأإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/^سوره\s*/,'').trim()}
 function western(s){return s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))}
@@ -352,7 +371,7 @@ function qBmList(){return QS.bm.map((b,i)=>`<div class="qbm" onclick="qOpenBm(${
 function qOpenBm(i){const b=QS.bm[i];if(b)pgMushaf(b.p,b.pg?0:b.id)}
 function qDelBm(i){QS.bm.splice(i,1);saveQ();pgQuranList()}
 function pgQuranList(){
- inReader=false;updateBar();
+ inReader=false;ctl=false;setImm();updateBar();
  const p=QS.page;
  $('#main').innerHTML=`
  <div class="card" style="text-align:center"><h2 style="justify-content:center">📖 المصحف الشريف</h2>
@@ -404,12 +423,22 @@ function pageHTML(p){
 function layoutPage(){
  const pl=$('#plines'),paper=$('#mpage');if(!pl)return;
  const lines=[...pl.querySelectorAll('.ln:not(.bsm)')];
- paper.style.width=Math.round(Math.min($('#mwrap')?$('#mwrap').clientWidth:$('#main').clientWidth-28,600)*QS.zoom)+'px';
- pl.style.fontSize='20px';lines.forEach(l=>{l.classList.remove('j','c');l.classList.add('meas')});
+ paper.style.width=Math.round(Math.min($('#mwrap').clientWidth,720)*QS.zoom)+'px';pl.style.removeProperty('--lh');
+ pl.style.fontSize='20px';paper.style.height='auto';lines.forEach(l=>{l.classList.remove('j','c');l.classList.add('meas')});
  const cs=getComputedStyle(paper),Wa=paper.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
  const nw=lines.map(l=>l.scrollWidth),M=Math.max(...nw);
- const F=Math.min(46,20*Wa/M*0.997);
- pl.style.fontSize=F+'px';
+ let F=Math.min(46,20*Wa/M*0.997);
+ const n=pl.children.length,pc=getComputedStyle(paper),fit=QS.zoom<=1;
+ document.body.classList.toggle('fit',fit);
+ if(fit){
+  paper.style.height=window.innerHeight+'px';paper.style.minHeight='0';
+  const extra=parseFloat(pc.paddingTop)+parseFloat(pc.paddingBottom)+parseFloat(pc.borderTopWidth)+parseFloat(pc.borderBottomWidth)+paper.querySelector('.pmeta').offsetHeight+paper.querySelector('.pnum').offsetHeight+2;
+  const a=(window.innerHeight-extra)/n;
+  if(a<1.55*F)F=a/1.55;
+  pl.style.fontSize=F+'px';
+  pl.style.setProperty('--lh',Math.max(a*0.985,1.55*F>a?a*0.985:1.55*F)+'px');
+  pl.style.setProperty('--lh',Math.min(a*0.985,2.7*F)+'px');
+ }else{paper.style.height='auto';paper.style.minHeight=window.innerHeight+'px';pl.style.fontSize=F+'px'}
  lines.forEach((l,i)=>{l.classList.remove('meas');l.classList.add(nw[i]*F/20/Wa>=0.8?'j':'c')});
  const bs=pl.querySelector('.bsm');if(bs)bs.style.fontSize='1em';
 }
@@ -419,20 +448,22 @@ function markAyah(){
 }
 function markSel(id){document.querySelectorAll('.w.sel').forEach(e=>e.classList.remove('sel'));if(id)document.querySelectorAll(`.w[data-a="${id}"]`).forEach(e=>e.classList.add('sel'))}
 async function pgMushaf(p,hl){
- p=Math.max(1,Math.min(604,+p||1));if(curTab!=='quran'){curTab='quran';renderNav()}QS.page=p;saveQ();inReader=true;const tok=++rToken;QA.sel=null;
+ p=Math.max(1,Math.min(604,+p||1));if(curTab!=='quran'){curTab='quran';renderNav()}QS.page=p;saveQ();inReader=true;setImm();const tok=++rToken;QA.sel=null;
  const[s0]=keyOf(MP[p-1].a);
  const isPgBm=QS.bm.some(b=>b.pg&&b.p===p);
  $('#main').innerHTML=`
- <div class="qtool"><button class="qb" onclick="pgQuranList()">→ الفهرس</button>
+ <div class="qtool"><div class="qrow"><button class="qb" onclick="pgQuranList()">→ الفهرس</button><button class="qb" onclick="qGoSearch()">🔍</button>
+ <button class="qb" onclick="pgMushaf(${p-1})" ${p<=1?'disabled':''}>›</button>
  <input id="qpg" type="number" inputmode="numeric" min="1" max="604" value="${p}" onkeydown="if(event.key==='Enter')pgMushaf(this.value)" onchange="pgMushaf(this.value)">
+ <button class="qb" onclick="pgMushaf(${p+1})" ${p>=604?'disabled':''}>‹</button></div><div class="qrow">
  <button class="qb ${isPgBm?'on':''}" id="qbmk" onclick="qTogglePg()">${isPgBm?'★':'☆'} حفظ</button>
  <button class="qb ${QS.night?'on':''}" onclick="qNight()">${QS.night?'☀️':'🌙'}</button>
- <button class="qb" onclick="qZoom(-.1)">أ-</button><button class="qb" onclick="qZoom(.1)">أ+</button></div>
+ <button class="qb" onclick="qZoom(-.1)">أ-</button><button class="qb" onclick="qZoom(.1)">أ+</button></div><div class="qhint">اضغط مطولاً على آية لاختيارها</div></div>
  <div class="mwrap" id="mwrap"><div id="mpage" class="paper ${QS.night?'night':''}" style="width:${Math.round(Math.min($('#mwrap')?$('#mwrap').clientWidth:$('#main').clientWidth-28,600)*QS.zoom)}px">
  <div class="pmeta"><span>الجزء ${juzOfPage(p)}</span><span>سورة ${sname(s0)}</span></div>
  <div id="plines" class="plines"><div class="card small" style="text-align:center;background:none;border:none">⏳ جاري تحميل الصفحة ${p}...</div></div>
  <div class="pnum">${p}</div></div></div>
- <div style="display:flex;justify-content:space-between;margin:12px 0 150px"><button class="btn ghost" onclick="pgMushaf(${p+1})" ${p>=604?'disabled':''}>→ الصفحة التالية</button><button class="btn ghost" onclick="pgMushaf(${p-1})" ${p<=1?'disabled':''}>الصفحة السابقة ←</button></div>`;
+ `;
  window.scrollTo(0,0);updateBar();
  const needB=MP[p-1].l.some(l=>l==='B'||/^G/.test(l));
  const ok=await withTimeout(Promise.all([loadFont(p),needB?loadFont(1):true]).then(a=>a.every(Boolean)),12000);
@@ -441,16 +472,26 @@ async function pgMushaf(p,hl){
   $('#plines').innerHTML=pageHTML(p);
   try{await document.fonts.ready}catch(e){}
   layoutPage();requestAnimationFrame(()=>{if(tok===rToken)layoutPage()});markAyah();if(hl){markSel(hl);const e=document.querySelector(`.w[data-a="${hl}"]`);if(e&&hl!==MP[p-1].a)e.scrollIntoView({block:'center'})}
-  const pg=$('#mpage');pg.onclick=ev=>{const w=ev.target.closest&&ev.target.closest('.w');if(w)qSelect(+w.dataset.a)};
+  bindPage();
   if(p<604)loadFont(p+1);if(p>1)loadFont(p-1);
  }else{
   try{
    const j=await(await fetch(`https://api.alquran.cloud/v1/page/${p}/quran-uthmani`)).json();
    if(tok!==rToken)return;
    $('#plines').innerHTML=`<div class="small" style="color:#b25a2a;text-align:center">تعذر تحميل خط المصحف، يظهر النص العثماني العادي.</div><div class="qfb">`+j.data.ayahs.map(a=>`<span class="w" data-a="${idOf(a.surah.number,a.numberInSurah)}">${esc(a.text.replace(/^\ufeff/,''))} ﴿${a.numberInSurah}﴾</span>`).join(' ')+'</div>';
-   $('#mpage').onclick=ev=>{const w=ev.target.closest&&ev.target.closest('.w');if(w)qSelect(+w.dataset.a)};markAyah();
+   bindPage();markAyah();
   }catch(e){$('#plines').innerHTML='<div class="card small">تعذر تحميل الصفحة، تحقق من الإنترنت ثم أعد المحاولة.</div>'}
  }
+}
+function qGoSearch(){pgQuranList();setTimeout(()=>{const e=$('#qsearch');if(e)e.focus()},50)}
+function bindPage(){
+ const pg=$('#mpage');if(!pg)return;let tm=null,sx=0,sy=0;
+ const cancel=()=>{clearTimeout(tm);tm=null};
+ pg.addEventListener('pointerdown',e=>{const w=e.target.closest&&e.target.closest('.w');cancel();lpFlag=false;if(!w)return;sx=e.clientX;sy=e.clientY;const id=+w.dataset.a;tm=setTimeout(()=>{tm=null;lpFlag=true;qSelect(id);if(navigator.vibrate)navigator.vibrate(15)},450)});
+ pg.addEventListener('pointermove',e=>{if(tm&&(Math.abs(e.clientX-sx)>10||Math.abs(e.clientY-sy)>10))cancel()});
+ ['pointerup','pointercancel','pointerleave'].forEach(n=>pg.addEventListener(n,cancel));
+ pg.addEventListener('contextmenu',e=>e.preventDefault());
+ pg.addEventListener('click',()=>{if(lpFlag){lpFlag=false;return}const sh=$('#qsheet');if(sh&&sh.style.display==='flex'){qCloseSheet();return}qToggleCtl()});
 }
 function qNight(){QS.night=!QS.night;saveQ();pgMushaf(QS.page)}
 function qZoom(d){QS.zoom=Math.max(.8,Math.min(1.6,Math.round((QS.zoom+d)*10)/10));saveQ();pgMushaf(QS.page)}
@@ -501,15 +542,15 @@ function barH(){const b=$('#qbar');return b&&b.style.display!=='none'?b.offsetHe
 function updateBar(){
  let b=$('#qbar');
  if(!b){b=document.createElement('div');b.id='qbar';document.body.appendChild(b);const sh=document.createElement('div');sh.id='qsheet';document.body.appendChild(sh)}
- const show=(inReader&&curTab==='quran')||QA.active;
+ const inR=inReader&&curTab==='quran';const show=inR?ctl:QA.active;
  if(!show){b.style.display='none';return}
  b.style.display='flex';b.style.bottom=navH()+'px';
- b.innerHTML=`<div class="qt" onclick="if(QA.id)pgMushaf(pageOfAyah(QA.id),QA.id)">${QA.active?fmtAyah(QA.id)+(QA.inBism?' · البسملة':''):'اضغط ▶ للاستماع من بداية الصفحة، أو المس آية واختر استماع'}</div>
+ b.innerHTML=`${QA.active?`<div class="qt" onclick="if(QA.id)pgMushaf(pageOfAyah(QA.id),QA.id)">${fmtAyah(QA.id)+(QA.inBism?' · البسملة':'')}</div>`:''}
  <button class="qb" onclick="qStep(-1)">⏮</button><button class="qb on" style="min-width:48px" onclick="qToggle()">${QA.playing?'⏸':'▶'}</button><button class="qb" onclick="qStep(1)">⏭</button>
  <select onchange="qRec(this.value)">${RECS.map(r=>`<option value="${r[0]}" ${r[0]===QS.rec?'selected':''}>${r[1]}</option>`).join('')}</select>
  ${QA.active?'<button class="qb" onclick="qStop()">✕</button>':''}`;
 }
-const _rn=renderNav;renderNav=function(){_rn();updateBar()};
+const _rn=renderNav;renderNav=function(){_rn();setImm();updateBar()};
 
 function pgAzkar(){
  $('#main').innerHTML=`<div class="card"><h2>🤲 الأذكار والأدعية المأثورة</h2>
