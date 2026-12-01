@@ -183,6 +183,29 @@ body.imm.fit main,body.imm.fit .mwrap{min-height:0;max-height:100vh}
 .tsb-b{position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%);transition:left .28s ease,width .28s ease,height .28s ease,opacity .28s;background:radial-gradient(circle at 35% 30%,#4fe0b4,#12805f 55%,#0a4a38)}
 .tsb-b.c{background:radial-gradient(circle at 35% 30%,#ffc766,#d98a1f 55%,#8a5410)}
 .tsb-cyc{display:table;margin:10px auto 0;background:rgba(232,169,58,.14);border:1px solid rgba(232,169,58,.25);color:#e8a93a;padding:10px 22px;border-radius:18px;font-weight:700;font-size:16px}
+
+body.tsbfs header,body.tsbfs nav{display:none!important}
+body.tsbfs{padding-bottom:0!important;background:#08110e}
+body.tsbfs main{padding:0;max-width:640px}
+body.tsbfs .tsb{position:relative;height:100vh;height:100dvh;border-radius:0;margin:0;border:none;display:flex;flex-direction:column;padding:max(env(safe-area-inset-top),12px) 14px max(env(safe-area-inset-bottom),12px);overflow:hidden;box-shadow:none}
+.tsb-back{width:40px;height:40px;flex:none;border-radius:50%;background:#0d1d18;border:1px solid rgba(255,255,255,.14);color:#f2efe6;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit}
+.tsb-top{align-items:center}
+.tsb-top .tsb-hd{flex:1;min-width:0}
+.tsb-mid{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px 0}
+.tsb-mid .tsb-ring{margin:0;height:100%;width:auto;max-width:100%;aspect-ratio:1}
+.tsb-list{position:absolute;left:14px;right:14px;z-index:20;box-shadow:0 12px 30px rgba(0,0,0,.6);max-height:55vh;max-height:55dvh}
+body.tsbfs .tsb-text{flex:0 1 auto;min-height:0;max-height:15dvh;margin-top:10px;font-size:clamp(16px,3.2dvh,22px);line-height:1.8}
+body.tsbfs .tsb-text.long{font-size:clamp(13px,2.4dvh,18px)}
+body.tsbfs .tsb-pick{margin-top:10px;padding:clamp(8px,1.8dvh,15px) 16px;font-size:clamp(15px,2.4dvh,17px)}
+body.tsbfs .tsb-targets{margin-top:10px;flex:none}
+body.tsbfs .tsb-t{padding:clamp(7px,1.6dvh,12px) 4px;font-size:clamp(15px,2.4dvh,18px)}
+body.tsbfs .tsb-beads{flex:none;height:clamp(36px,7dvh,64px);margin:4px 0}
+body.tsbfs .tsb-cyc{flex:none;margin:6px auto 0;padding:clamp(6px,1.4dvh,10px) 22px;font-size:clamp(14px,2.2dvh,16px)}
+body.tsbfs .tsb-note{display:none}
+body.tsbfs .tsb-num{font-size:clamp(44px,11dvh,68px)}
+body.tsbfs .tsb-hint,body.tsbfs .tsb-of{font-size:clamp(11px,1.8dvh,15px)}
+body.tsbfs .tsb-title{font-size:clamp(17px,2.8dvh,21px)}
+body.tsbfs .tsb-sub{font-size:clamp(11px,1.7dvh,12.5px)}
 .tsb-note{font-size:11px;color:#8fa89c;text-align:center;margin-top:12px;line-height:1.6}
 </style>
 </head>
@@ -598,23 +621,25 @@ function pgAzkarCat(i){
 const TSB_D=[["sub", "سبحان الله", "سُبْحَانَ اللهِ", ""], ["hamd", "الحمد لله", "الْحَمْدُ لِلَّهِ", ""], ["akbar", "الله أكبر", "اللهُ أَكْبَرُ", ""], ["tahlil", "لا إله إلا الله", "لَا إِلَهَ إِلَّا اللهُ", ""], ["subhamd", "سبحان الله وبحمده", "سُبْحَانَ اللهِ وَبِحَمْدِهِ", ""], ["subazim", "سبحان الله العظيم وبحمده", "سُبْحَانَ اللهِ الْعَظِيمِ وَبِحَمْدِهِ", ""], ["subhamd2", "سبحان الله وبحمده، سبحان الله العظيم", "سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ", ""], ["istighfar", "أستغفر الله", "أَسْتَغْفِرُ اللهَ", ""], ["hawqala", "لا حول ولا قوة إلا بالله", "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ", ""], ["tawba", "رب اغفر لي وتب علي", "رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ", ""], ["hasbi", "حسبنا الله ونعم الوكيل", "حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ", ""], ["yunus", "لا إله إلا أنت سبحانك إني كنت من الظالمين", "لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ", ""], ["jami", "سبحان الله والحمد لله ولا إله إلا الله والله أكبر", "سُبْحَانَ اللهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَهَ إِلَّا اللهُ، وَاللهُ أَكْبَرُ", ""], ["tahlil2", "لا إله إلا الله وحده لا شريك له", "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", ""], ["salat", "اللهم صل وسلم على نبينا محمد", "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", ""], ["ibrahim", "الصلاة الإبراهيمية", "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ. اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ", ""], ["kursi", "آية الكرسي", "﴿اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ﴾", "البقرة: 255"]];
 let tsb=(function(){try{return Object.assign({sel:'sub',target:33,c:{},cy:{},total:0},JSON.parse(localStorage.getItem('tsb2')||'{}'))}catch(e){return{sel:'sub',target:33,c:{},cy:{},total:0}}})();
 let tsbOpen=false,tsbPos=0;
+function tsbToggle(){tsbOpen=!tsbOpen;const l=document.getElementById('tsbList'),b=document.querySelector('.tsb-pick');l.style.top=(b.offsetTop+b.offsetHeight+6)+'px';l.classList.toggle('open',tsbOpen)}
 function tsbSave(){localStorage.setItem('tsb2',JSON.stringify(tsb))}
 function tsbCur(){return TSB_D.find(d=>d[0]===tsb.sel)||TSB_D[0]}
 function tsbAr(n){return String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d])}
 function pgTasbih(){
  const d=tsbCur(),n=tsb.c[d[0]]||0,cy=tsb.cy[d[0]]||0,long=d[2].length>70;
  $('#main').innerHTML=`<div class="tsb">
- <div class="tsb-top"><div><div class="tsb-title">المسبحة الإلكترونية</div><div class="tsb-sub">المجموع الكلي: <span id="tsbTot">${tsb.total}</span> تسبيحة</div></div>
+ <div class="tsb-top"><button class="tsb-back" onclick="go(\'home\')" aria-label="رجوع">&#8594;</button><div class="tsb-hd"><div class="tsb-title">المسبحة الإلكترونية</div><div class="tsb-sub">المجموع الكلي: <span id="tsbTot">${tsb.total}</span> تسبيحة</div></div>
  <button class="tsb-reset" onclick="tsbReset()">↻ تصفير</button></div>
- <button class="tsb-pick" onclick="tsbOpen=!tsbOpen;document.getElementById('tsbList').classList.toggle('open',tsbOpen)"><span>${d[1]}</span><span class="ar">▼</span></button>
+ <button class="tsb-pick" onclick="tsbToggle()"><span>${d[1]}</span><span class="ar">▼</span></button>
  <div class="tsb-list ${tsbOpen?'open':''}" id="tsbList">${TSB_D.map(x=>`<div class="tsb-opt ${x[0]===d[0]?'on':''}" onclick="tsbPick('${x[0]}')"><span>${x[1]}</span><small>${tsbAr(tsb.c[x[0]]||0)}</small></div>`).join('')}</div>
  <div class="tsb-targets">${[[33,'33'],[99,'99'],[100,'100'],[0,'مفتوح']].map(t=>`<button class="tsb-t ${tsb.target===t[0]?'on':''}" onclick="tsbTarget(${t[0]})">${t[0]===tsb.target?'✓ ':''}${t[1]}</button>`).join('')}</div>
  <div class="tsb-text ${long?'long':''}">${d[2]}${d[3]?`<small>${d[3]}</small>`:''}</div>
- <div class="tsb-ring" id="tsbRing" onclick="tsbTap()"><svg viewBox="0 0 100 100"><circle id="tsbArc" cx="50" cy="50" r="48" fill="none" stroke="#2fd3a0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"></circle></svg>
-  <div class="tsb-num" id="tsbNum">${n}</div><div class="tsb-of" id="tsbOf"></div><div class="tsb-hint">المس هنا للتسبيح</div></div>
+ <div class="tsb-mid"><div class="tsb-ring" id="tsbRing" onclick="tsbTap()"><svg viewBox="0 0 100 100"><circle id="tsbArc" cx="50" cy="50" r="48" fill="none" stroke="#2fd3a0" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="301.6" stroke-dashoffset="301.6"></circle></svg>
+  <div class="tsb-num" id="tsbNum">${n}</div><div class="tsb-of" id="tsbOf"></div><div class="tsb-hint">المس هنا للتسبيح</div></div></div>
  <div class="tsb-beads" id="tsbBeads"></div>
  <div class="tsb-cyc">الدورات المكتملة: <span id="tsbCy">${cy}</span></div>
  <div class="tsb-note">العدد محفوظ على جهازك لكل ذكر على حدة</div></div>`;
+ if(tsbOpen){const l=document.getElementById('tsbList'),b=document.querySelector('.tsb-pick');l.style.top=(b.offsetTop+b.offsetHeight+6)+'px'}
  tsbDraw(false);
 }
 function tsbDraw(anim){
@@ -1074,6 +1099,8 @@ go=function(t){
  _go3(t);
 };
 
+const _go5=go;
+go=function(t){document.body.classList.toggle('tsbfs',t==='tasbih');if(t!=='tasbih')tsbOpen=false;_go5(t)};
 </script>
 </body>
 </html>
